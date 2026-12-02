@@ -64,7 +64,8 @@ def main():
     ax.legend(loc="upper left")
 
     plt.tight_layout()
-    out_path = "d:/chikkom/lunar-esd-research/phase1_breakdown_standoff.png"
+    from pathlib import Path
+    out_path = Path(__file__).resolve().parent / "phase1_breakdown_standoff.png"
     plt.savefig(out_path, dpi=150)
     print(f"\nSaved plot: {out_path}")
 

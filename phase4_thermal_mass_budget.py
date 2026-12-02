@@ -1,9 +1,9 @@
 """
-Phase 4: Thermal, Mass, Power & ConOps Budget Verification
-Verifies that the complete Two-Stage Lunar Grounding System meets:
-  - Mass < 20 kg
-  - Power <= 40 W (including -361 F / 54.8 K PSR survival heaters)
-  - Total operational sequence <= 30 s
+Phase 4: Thermal, Mass, Power & ConOps Budget Verification (Bipolar 360-deg Far-UVC v2)
+Verifies that the complete Bipolar Two-Stage Lunar Grounding System meets:
+  - Mass < 20 kg (4.70 kg incl. 235 nm Far-UVC, Al-MgF2 reflector & 4 W e- flood gun)
+  - Power <= 40 W (37.55 W peak, mutually exclusive polarity modes + -361 F survival heaters)
+  - Total operational sequence <= 30 s (12.00 s incl. 4.0 s controlled 360-deg pivot)
   - 4 EVAs / 10 days dust & thermal durability
 """
 
@@ -18,44 +18,43 @@ def main():
     t_psr_k = f_to_k(-361.0)     # 54.82 K (-218.3 C)
     t_box_min_k = 233.15         # -40 C internal electronics floor
 
-    # Enclosure: 0.20 m x 0.20 m x 0.10 m => surface area = 0.16 m^2
     area_m2 = 0.16
-    eps_mli = 0.02               # Conservative 15-layer MLI effective emissivity
+    eps_mli = 0.02
     q_rad = eps_mli * SIGMA * area_m2 * (t_box_min_k**4 - t_psr_k**4)
-    q_cond = 4.5                 # W conductive loss via G10/Ti thermal standoffs + window
-    q_heater_req = (q_rad + q_cond) * 1.5  # 1.5x margin
+    q_cond = 4.5
+    q_heater_req = (q_rad + q_cond) * 1.5
 
-    # Mass budget (kg)
     mass_items = {
-        "Deep-UV (260 nm) AlGaN Array + Sapphire Window": 1.40,
+        "Far-UVC (235 nm) AlGaN Array + Sapphire Window": 1.40,
+        "Curved Al-MgF2 Wide-Angle Lower Reflector": 0.25,
+        "Bipolar 4 W Sealed Electron Flood Gun (Positive-Suit Mode)": 0.35,
         "Motorized Dust Shutter + Wiper Seal": 0.45,
-        "Non-Contact Field Mill + Status LEDs": 0.55,
-        "Stage-2 HV Resistor Box (2x 2.5 MOhm) + Limiter": 0.45,
+        "Bipolar Non-Contact Field Mill + LiDAR + LEDs": 0.55,
+        "Stage-2 Bidirectional HV Resistor Box (2x 2.5 MOhm) + Limiter": 0.45,
         "Retractable Grounding Tether + Suit Probe": 0.65,
         "MLI Enclosure + Ti/G10 Mounts + Heaters": 0.60,
     }
     total_mass = sum(mass_items.values())
 
-    # Power budget (W) during active 30 s grounding window
+    # Mode A (25 W Far-UVC) and Mode B (4.0 W Electron Flood) are mutually exclusive
     power_items = {
-        "Deep-UV 260 nm LED Array (1.2 W optical)": 25.0,
-        "Non-Contact Field Mill + Interlock MCU": 3.5,
+        "Stage-1 Emitter Peak (Mode A: 25 W UV | Mode B: 4 W e- Flood)": 25.0,
+        "Bipolar Field Mill + LiDAR + Interlock MCU": 3.5,
         "Dust Shutter Actuation (average)": 1.5,
         "Thermal Survival Heaters (with 1.5x margin)": q_heater_req,
     }
     total_power = sum(power_items.values())
 
-    # Operational ConOps Timeline (s)
     conops = [
-        ("1. Approach to >= 1.0 m standoff; shutter opens", 1.5),
-        ("2. Field mill reads -100 kV; Stage-1 UV neutralizes to <= 500 V", 2.0),
-        ("3. Green LEDs confirm < 500 V; interlock unlocks tether", 0.5),
-        ("4. Astronaut attaches Stage-2 soft-bond probe (< 5 ms to < 5 V)", 4.0),
+        ("1. Approach to >= 1.0 m standoff; shutter opens & polarity sensed", 1.5),
+        ("2. Stage-1 active (235 nm UV or e- flood) during 360-deg pivot (all patches <= 500 V)", 4.0),
+        ("3. Green LEDs confirm |dV| < 500 V; interlock unlocks tether", 0.5),
+        ("4. Astronaut attaches Stage-2 bidirectional soft-bond probe (< 5 ms to < 5 V)", 4.0),
         ("5. Equilibrium verified (+100 V); astronaut boards lander", 2.0),
     ]
     total_time = sum(t for _, t in conops)
 
-    print("=== Phase 4: System Mass, Power, Thermal & ConOps Verification ===")
+    print("=== Phase 4: Bipolar 360-deg System Mass, Power, Thermal & ConOps Verification ===")
     print(f"PSR Ambient Temp: {t_psr_k:.2f} K (-361 F) | Box Min Temp: {t_box_min_k:.2f} K (-40 C)")
     print(f"Thermal Losses: Q_rad = {q_rad:.2f} W, Q_cond = {q_cond:.2f} W -> Heater (1.5x) = {q_heater_req:.2f} W\n")
 

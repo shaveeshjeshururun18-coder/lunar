@@ -1,0 +1,5 @@
+{
+  "name": "Lunar South Pole ESD Grounding Solver",
+  "description": "Aerospace engineering solver for non-arcing two-stage lunar South Pole EVA electrostatic grounding, dust-enhanced vacuum breakdown, 3D electrostatic field mapping, visor UV safety interlock, and Stage-2 ODE fault simulation.",
+  "requestFramePermissions": []
+}
